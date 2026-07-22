@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公館紅棗鄉遊客指南</title>
+    <style>
+        /* 基礎樣式設計 */
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fcfaf2; /* 溫暖的淺米色底 */
+            color: #333;
+        }
+        header {
+            background-color: #7d1c1c; /* 紅棗深紅色 */
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+        header p {
+            margin: 8px 0 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* 第一層：颱風警告提示彈窗 (Modal) */
+        #warning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .warning-box {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px 20px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .warning-title {
+            color: #d9534f;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .warning-content {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 25px;
+            text-align: left;
+            background-color: #fff8f8;
+            padding: 15px;
+            border-left: 4px solid #d9534f;
+            border-radius: 4px;
+        }
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: #7d1c1c;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #5d1414;
+        }
+        .btn-secondary {
+            background-color: #f0ad4e;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #ec971f;
+        }
+
+        /* 溫馨提醒看板 */
+        .notice-board {
+            background-color: #fff9e6;
+            border: 1px dashed #f0ad4e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .notice-board h3 {
+            margin: 0 0 8px 0;
+            color: #d9534f;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .notice-board ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #666;
+        }
+
+        /* 篩選按鈕 (美食/景點) */
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .filter-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #7d1c1c;
+            background-color: white;
+            color: #7d1c1c;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .filter-btn.active {
+            background-color: #7d1c1c;
+            color: white;
+        }
+
+        /* 名單卡片樣式 */
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 5px solid #7d1c1c;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 6px 0;
+            color: #111;
+        }
+        .card-feature {
+            font-size: 14px;
+            font-weight: bold;
+            color: #7d1c1c;
+            background-color: #fff9e6;
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .card-meta {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .card-meta div {
+            margin-bottom: 4px;
+        }
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .action-link {
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .link-tel {
+            background-color: #e6f2ff;
+            color: #0066cc;
+        }
+        .link-map {
+            background-color: #e6f9ec;
+            color: #2eb85c;
+        }
+        .link-fb {
+            background-color: #e6f0fa;
+            color: #1877f2;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="main-title">公館紅棗園名單</h1>
+        <p id="main-subtitle">歡迎光臨紅棗的故鄉！</p>
+    </header>
+
+    <div class="container">
+        <div class="notice-board">
+            <h3>📢 園區安全與消費須知</h3>
+            <ul id="notice-items"></ul>
+        </div>
+
+        <div class="filter-group" id="filter-wrapper" style="display: none;">
+            <button class="filter-btn active" onclick="filterData('全部')">全部顯示</button>
+            <button class="filter-btn" onclick="filterData('美食')">🍜 在地美食</button>
+            <button class="filter-btn" onclick="filterData('景點')">📍 熱門景點</button>
+        </div>
+
+        <div id="loading-status" style="text-align: center; color: #888; padding: 20px;">資料同步中...</div>
+
+        <div class="card-list" id="list-container"></div>
+    </div>
+
+    <script>
+        const jujubeCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSFlzdqDK8om4K8c8-WnEE32VTBbeoWvUx32HUv_jj23pVz8dVVyUHffbD2B0m9wJT0zT-1f-H4X-4/pub?gid=0&single=true&output=csv";
+        const attractionCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSFlzdqDK8om4K8c8-WnEE32VTBbeoWvUx32HUv_jj23pVz8dVVyUHffbD2B0m9wJT0zT-1f-H4X-4/pub?gid=1574629393&single=true&output=csv";
+
+        let currentMode = 'jujube'; 
+        let allData = []; 
+
+        const jujubeNotices = `
+            <li>在棗園內<strong>請勿撐傘</strong>（避免尖銳傘尖戳傷棗樹枝條、果實或旁人）。</li>
+            <li>為維持果園品質與秩序，<strong>請勿邊採邊吃</strong>喔。</li>
+            <li>公館烈日炎炎，請做好防曬，多多補充水分，<strong>不要中暑呦！</strong></li>
+        `;
+        const attractionNotices = `
+            <li>在各景點參觀與行走時，<strong>請勿撐傘</strong>以防風大影響安全。</li>
+            <li>戶外蚊蟲與紫外線較多，<strong>請注意防曬、防蚊</strong>，多喝水不要中暑呦！</li>
+        `;
+
+        function enterSite(mode) {
+            currentMode = mode;
+
+            if (mode === 'jujube') {
+                document.getElementById('main-title').innerText = "🌳 公館紅棗園名單";
+                document.getElementById('main-subtitle').innerText = "直接電話預約，體驗親手採紅棗的樂趣！";
+                document.getElementById('notice-items').innerHTML = jujubeNotices;
+                document.getElementById('filter-wrapper').style.display = 'none';
+                fetchCSVData(jujubeCsvUrl);
+            } else {
+                document.getElementById('main-title').innerText = "🗺️ 公館在地美食與景點";
+                document.getElementById('main-subtitle').innerText = "除了採果，公館還有這些好玩好吃的！";
+                document.getElementById('notice-items').innerHTML = attractionNotices;
+                document.getElementById('filter-wrapper').style.display = 'flex';
+                fetchCSVData(attractionCsvUrl);
+            }
+        }
+
+        // 解析 CSV 核心邏輯
+        async function fetchCSVData(url) {
+            const listContainer = document.getElementById('list-container');
+            const loadingStatus = document.getElementById('loading-status');
+            listContainer.innerHTML = '';
+            loadingStatus.style.display = 'block';
+            loadingStatus.innerText = '正在即時同步雲端試算表資料...';
+
+            try {
+                const response = await fetch(url);
+                const csvText = await response.text();
+                
+                // 處理並拆分 CSV 每一行
+                const rows = csvText.split('\n').map(row => {
+                    return row.split(',').map(cell => cell.replace(/^"|"$/g, '').trim());
+                });
+
+                allData = [];
+
+                if (currentMode === 'jujube') {
+                    // --- 處理紅棗園資料 (第一分頁) ---
+                    const headers = rows[0]; 
+                    const dataRows = rows.slice(1); 
+                    
+                    allData = dataRows.map(row => {
+                        let obj = {};
+                        headers.forEach((header, index) => {
+                            obj[header] = row[index] || '';
+                        });
+                        return obj;
+                    }).filter(item => item.名稱 && item.名稱 !== '名稱'); 
+
+                } else {
+                    // --- 處理其他景點與美食資料 (第二分頁) ---
+                    // 由於有合併儲存格「景點」，我們用一個變數紀錄當前正在處理的分類
+                    let currentCategory = '景點'; 
+
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.length < 3) continue;
+
+                        // 判斷分類（當 A 欄有值時，更新分類；若 A 欄為空，則延續上一個分類）
+                        let categoryInCell = row[0] ? row[0].trim() : '';
+                        if (categoryInCell === '景點' || categoryInCell === '美食') {
+                            currentCategory = categoryInCell;
+                        }
+
+                        // 對應你圖二的欄位索引：B是名稱、C是地址、F是作用、G是公休日、H是營業時間、I是電話、J是其他聯絡資訊 (含官網或 LINE 連結)
+                        let name = row[1] || '';
+                        let address = row[2] || '';
+                        let action = row[5] || '';
+                        let offDay = row[6] || '';
+                        let openTime = row[7] || '';
+                        let phone = row[8] || '';
+                        let contact = row[9] || '';
+
+                        // 如果沒有名字就跳過
+                        if (!name || name === '名稱' || name === '地址') continue;
+
+                        allData.push({
+                            名稱: name,
+                            分類: currentCategory,
+                            地址: address,
+                            電話: phone,
+                            營業時間: openTime,
+                            公休日: offDay,
+                            特色: action,
+                            聯絡資訊: contact
+                        });
+                    }
+                }
+
+                loadingStatus.style.display = 'none';
+                renderList(allData);
+
+            } catch (error) {
+                loadingStatus.innerText = '❌ 無法讀取資料，請確認試算表已成功發佈，或聯絡管理員。';
+                console.error(error);
+            }
+        }
+
+        // 渲染卡片 HTML
+        function renderList(data) {
+            const listContainer = document.getElementById('list-container');
+            listContainer.innerHTML = '';
+
+            if (data.length === 0) {
+                listContainer.innerHTML = '<div style="text-align:center; color:#999; padding:20px;">目前尚無相關資料</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                let titleHtml = '';
+                let featureHtml = '';
+                let metaHtml = '';
+                let actionsHtml = '';
+
+                if (currentMode === 'jujube') {
+                    // --- 紅棗園卡片樣式 ---
+                    titleHtml = `<div class="card-title">${item.名稱}</div>`;
+                    
+                    if (item.採果資訊 || item.標註) {
+                        metaHtml = `<div class="card-meta">`;
+                        if (item.採果資訊) metaHtml += `<div><strong>採果資訊：</strong>${item.採果資訊}</div>`;
+                        if (item.標註) metaHtml += `<div><strong>備註：</strong>${item.標註}</div>`;
+                        metaHtml += `</div>`;
+                    }
+
+                    if (item.電話) {
+                        actionsHtml += `<a href="tel:${item.電話}" class="action-link link-tel">📞 ${item.電話}</a>`;
+                    }
+                    if (item.GoogleMap連結 && item.GoogleMap連結.startsWith('http')) {
+                        actionsHtml += `<a href="${item.GoogleMap連結}" target="_blank" class="action-link link-map">📍 導航地圖</a>`;
+                    }
+                    if (item.棗園FB連結 && item.棗園FB連結.startsWith('http')) {
+                        actionsHtml += `<a href="${item.棗園FB連結}" target="_blank" class="action-link link-fb">🔵 臉書專頁</a>`;
+                    }
+
+                } else {
+                    // --- 景點與美食卡片樣式 ---
+                    titleHtml = `<div class="card-title">${item.名稱} <span style="font-size:12px; font-weight:normal; color:#fff; background-color:#7d1c1c; padding:2px 6px; border-radius:3px; margin-left:5px;">${item.分類}</span></div>`;
+
+                    // 【修改處】把 F 欄 (特色/體驗) 放在名稱與地址之間
+                    if (item.特色) {
+                        featureHtml = `<div class="card-feature">${item.特色}</div>`;
+                    }
+
+                    metaHtml = `<div class="card-meta">`;
+                    if (item.地址 && !item.地址.startsWith('http')) {
+                        metaHtml += `<div><strong>地址：</strong>${item.地址}</div>`;
+                    }
+                    if (item.營業時間) {
+                        metaHtml += `<div><strong>營業時間：</strong>${item.營業時間}</div>`;
+                    }
+                    if (item.公休日) {
+                        metaHtml += `<div><strong>公休日：</strong>${item.公休日}</div>`;
+                    }
+                    metaHtml += `</div>`;
+
+                    if (item.電話) {
+                        actionsHtml += `<a href="tel:${item.電話}" class="action-link link-tel">📞 打電話</a>`;
+                    }
+                    
+                    // 地圖連結可能直接在地址欄位，或是另外提供
+                    let mapUrl = '';
+                    if (item.地址 && item.地址.startsWith('http')) {
+                        mapUrl = item.地址;
+                    } else if (item.地址) {
+                        mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.名稱)}`;
+                    }
+                    if (mapUrl) {
+                        actionsHtml += `<a href="${mapUrl}" target="_blank" class="action-link link-map">📍 導航地圖</a>`;
+                    }
+
+                    // 其他聯絡資訊（LINE或官網）
+                    if (item.聯絡資訊 && item.聯絡資訊.startsWith('http')) {
+                        let linkText = "🔗 線上連結";
+                        if (item.聯絡資訊.includes('line.me')) linkText = "🟢 LINE 聯絡";
+                        if (item.聯絡資訊.includes('facebook.com')) linkText = "🔵 臉書專頁";
+                        actionsHtml += `<a href="${item.聯絡資訊}" target="_blank" class="action-link link-fb">${linkText}</a>`;
+                    }
+                }
+
+                card.innerHTML = `
+                    ${titleHtml}
+                    ${featureHtml}
+                    ${metaHtml}
+                    <div class="card-actions">${actionsHtml}</div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        // 頁面載入時，直接顯示紅棗園名單（原本的採果公告彈窗已移除）
+        enterSite('jujube');
+
+        // 篩選功能（美食/景點）
+        function filterData(category) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (category === '全部') {
+                renderList(allData);
+            } else {
+                const filtered = allData.filter(item => item.分類 === category);
+                renderList(filtered);
+            }
+        }
+    </script>
+</body>
+</html>
